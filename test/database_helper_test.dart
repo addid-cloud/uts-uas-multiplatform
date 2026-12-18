@@ -22,6 +22,10 @@ void main() {
       category: 'Kuliah',
       colorIndex: 2,
       isPinned: true,
+      imagePath: '/data/note_photos/sample.jpg',
+      latitude: -7.9517,
+      longitude: 112.6079,
+      locationLabel: 'GPS (-7.95170, 112.60790 · ±12 m)',
     );
 
     final id = await database.insert(note);
@@ -34,6 +38,10 @@ void main() {
     expect(inserted.single.category, 'Kuliah');
     expect(inserted.single.colorIndex, 2);
     expect(inserted.single.isPinned, isTrue);
+    expect(inserted.single.imagePath, '/data/note_photos/sample.jpg');
+    expect(inserted.single.latitude, -7.9517);
+    expect(inserted.single.longitude, 112.6079);
+    expect(inserted.single.locationLabel, 'GPS (-7.95170, 112.60790 · ±12 m)');
 
     final updated = Note(
       id: id,
@@ -91,6 +99,63 @@ void main() {
         expect(sorted.first.title, 'Catatan lama');
         expect(sorted.first.isPinned, isTrue);
       }
+    } finally {
+      await (await helper.database).close();
+      await folder.delete(recursive: true);
+    }
+  });
+
+  test('migrates version 2 notes to version 3 with photo and GPS columns', () async {
+    final folder = await Directory.systemTemp.createTemp('catatan_migration_v2_');
+    final dbPath = path.join(folder.path, 'v2.db');
+    final v2 = await openDatabase(
+      dbPath,
+      version: 2,
+      onCreate: (db, _) async {
+        await db.execute('''
+          CREATE TABLE notes(
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            title TEXT NOT NULL,
+            content TEXT NOT NULL,
+            created_at TEXT NOT NULL,
+            category TEXT NOT NULL DEFAULT 'Pribadi',
+            color_index INTEGER NOT NULL DEFAULT 0,
+            is_pinned INTEGER NOT NULL DEFAULT 0
+          )
+        ''');
+      },
+    );
+    await v2.insert('notes', {
+      'title': 'Catatan UTS',
+      'content': 'Data versi 2',
+      'created_at': '2026-10-23T09:00:00.000',
+      'category': 'Kuliah',
+      'color_index': 1,
+      'is_pinned': 1,
+    });
+    await v2.close();
+    final helper = DatabaseHelper.forTesting(databasePath: dbPath);
+    try {
+      final notes = await helper.getNotes();
+      expect(notes, hasLength(1));
+      expect(notes.single.title, 'Catatan UTS');
+      expect(notes.single.category, 'Kuliah');
+      expect(notes.single.imagePath, isNull);
+      expect(notes.single.latitude, isNull);
+      expect(notes.single.longitude, isNull);
+
+      final updated = notes.single.copyWith(
+        imagePath: '/tmp/photo_1.jpg',
+        latitude: -7.9517,
+        longitude: 112.6079,
+        locationLabel: 'Kampus UIN Malang',
+      );
+      await helper.update(updated);
+      final reloaded = (await helper.getNotes()).single;
+      expect(reloaded.imagePath, '/tmp/photo_1.jpg');
+      expect(reloaded.latitude, -7.9517);
+      expect(reloaded.longitude, 112.6079);
+      expect(reloaded.locationLabel, 'Kampus UIN Malang');
     } finally {
       await (await helper.database).close();
       await folder.delete(recursive: true);

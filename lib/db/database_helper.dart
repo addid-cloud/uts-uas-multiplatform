@@ -11,7 +11,7 @@ class DatabaseHelper {
 
   static final DatabaseHelper instance = DatabaseHelper._();
   static const _databaseName = 'catatan.db';
-  static const _databaseVersion = 2;
+  static const _databaseVersion = 3;
   final String? _databasePath;
   Future<Database>? _database;
 
@@ -41,7 +41,11 @@ class DatabaseHelper {
             created_at TEXT NOT NULL,
             category TEXT NOT NULL DEFAULT 'Pribadi',
             color_index INTEGER NOT NULL DEFAULT 0,
-            is_pinned INTEGER NOT NULL DEFAULT 0
+            is_pinned INTEGER NOT NULL DEFAULT 0,
+            image_path TEXT,
+            latitude REAL,
+            longitude REAL,
+            location_label TEXT
           )
         ''');
       },
@@ -56,6 +60,12 @@ class DatabaseHelper {
           await db.execute(
             'ALTER TABLE notes ADD COLUMN is_pinned INTEGER NOT NULL DEFAULT 0',
           );
+        }
+        if (oldVersion < 3) {
+          await db.execute('ALTER TABLE notes ADD COLUMN image_path TEXT');
+          await db.execute('ALTER TABLE notes ADD COLUMN latitude REAL');
+          await db.execute('ALTER TABLE notes ADD COLUMN longitude REAL');
+          await db.execute('ALTER TABLE notes ADD COLUMN location_label TEXT');
         }
       },
     );

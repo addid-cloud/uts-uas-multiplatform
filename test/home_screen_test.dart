@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:uts/models/note.dart';
 import 'package:uts/screens/home_screen.dart';
+import 'package:uts/services/settings_service.dart';
 import 'package:uts/theme/app_theme.dart';
 
 void main() {
@@ -151,5 +152,89 @@ void main() {
 
     expect(find.textContaining('Waktu memuat habis'), findsOneWidget);
     expect(find.byType(CircularProgressIndicator), findsNothing);
+  });
+
+  testWidgets('filters notes by photo and location attachments', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        home: HomeScreen(
+          isDark: false,
+          onToggleTheme: () async {},
+          loadNotes: ({bool newestFirst = true}) async => [
+            Note(
+              id: 1,
+              title: 'Catatan Foto',
+              content: 'Dokumentasi praktikum',
+              imagePath: '/tmp/nonexistent_demo.jpg',
+            ),
+            Note(
+              id: 2,
+              title: 'Catatan Lokasi',
+              content: 'Kunjungan lapangan',
+              latitude: -7.9517,
+              longitude: 112.6079,
+              locationLabel: 'GPS (-7.95170, 112.60790 · ±10 m)',
+            ),
+            Note(
+              id: 3,
+              title: 'Catatan Biasa',
+              content: 'Tanpa lampiran',
+            ),
+          ],
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('3 catatan'), findsOneWidget);
+    await tester.ensureVisible(find.text('-7.95170, 112.60790'));
+    expect(find.text('-7.95170, 112.60790'), findsOneWidget);
+
+    await tester.ensureVisible(find.widgetWithText(FilterChip, 'Berfoto'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(FilterChip, 'Berfoto'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('1 catatan'), findsOneWidget);
+    expect(find.text('Catatan Foto'), findsOneWidget);
+    expect(find.text('Catatan Lokasi'), findsNothing);
+
+    await tester.ensureVisible(find.widgetWithText(FilterChip, 'Berlokasi'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(FilterChip, 'Berlokasi'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Catatan tidak ditemukan'), findsOneWidget);
+    await tester.tap(find.text('Reset filter'));
+    await tester.pumpAndSettle();
+    expect(find.text('3 catatan'), findsOneWidget);
+  });
+
+  testWidgets('persists auto-attach location preference from settings sheet', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        home: HomeScreen(
+          isDark: false,
+          onToggleTheme: () async {},
+          loadNotes: ({bool newestFirst = true}) async => <Note>[],
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byTooltip('Preferensi aplikasi'));
+    await tester.pumpAndSettle();
+    expect(find.text('Preferensi Aplikasi'), findsOneWidget);
+
+    await tester.tap(find.text('Otomatis sematkan lokasi GPS'));
+    await tester.pumpAndSettle();
+    expect(await SettingsService.isAutoAttachLocation(), isTrue);
+
+    await tester.tap(find.text('Tutup'));
+    await tester.pumpAndSettle();
   });
 }

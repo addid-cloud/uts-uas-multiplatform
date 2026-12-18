@@ -1,22 +1,18 @@
-﻿# Berkas laporan Catatan Harian
+# Berkas Laporan Catatan Harian (UAS Pemrograman Multiplatform)
 
-- `Laporan_Catatan_Harian_Muhammad_Alif_Mujaddid.docx`: laporan Word yang dapat diedit, 12 halaman dengan 8 screenshot tertanam.
-- `Laporan_Catatan_Harian_Muhammad_Alif_Mujaddid.pdf`: salinan PDF untuk pratinjau dan pencetakan.
-- `screenshots/`: delapan screenshot PNG tanpa kompresi Word.
-- `Screenshots_Catatan_Harian.zip`: kumpulan screenshot terpisah.
-- `hasil_analisis.txt`: hasil analisis statis Flutter.
-- `hasil_pengujian.txt`: hasil 14 tes fungsional.
+- `Laporan_Catatan_Harian_Muhammad_Alif_Mujaddid.docx`: Laporan Word sesuai struktur UAS dengan 10 screenshot aplikasi dan logo resmi UIN Maulana Malik Ibrahim Malang.
+- `Laporan_Catatan_Harian_Muhammad_Alif_Mujaddid.pdf`: Salinan PDF hasil ekspor Microsoft Word.
+- `240605110082_Muhammad_Alif_Mujaddid_UAS.pdf`: Salinan PDF siap unggah ke Google Drive.
+- `screenshots/`: Sepuluh screenshot PNG resolusi 840 x 1720 piksel (viewport 420 x 860 piksel logis).
+- `Screenshots_Catatan_Harian.zip`: Arsip seluruh screenshot.
+- `hasil_analisis.txt`: Bukti analisis statis (`flutter analyze --no-pub`).
+- `hasil_pengujian.txt`: Bukti 24 tes fungsional (`flutter test --no-pub`).
 
-Sampul telah diisi atas nama Muhammad Alif Mujaddid, NIM 240605110082, UIN Maulana Malik Ibrahim Malang. Kolom kelas dan dosen pengampu masih berupa isian yang dapat dilengkapi pada Word.
-
-Screenshot dirender dari widget aplikasi asli melalui lingkungan pengujian Flutter menggunakan data contoh. Ukuran viewport 420 x 860 piksel logis; PNG 840 x 1720 piksel. Screenshot bukan pengambilan dari perangkat Android fisik. Tidak ada data pribadi pengguna yang dimuat untuk pengambilan screenshot.
-
-Pengambilan ulang screenshot pada lingkungan yang sama:
+## Reproduksi Screenshot & Laporan
 
 ```sh
 flutter test --no-pub tools/report_capture_test.dart
+python tools/create_report.py
+python tools/render_report.py
+python tools/check_report.py
 ```
-
-Harness screenshot menggunakan lokasi font SDK Flutter pada komputer pengembangan; sesuaikan lokasi tersebut jika dipindah ke komputer lain.
-
-Skrip `tools/create_report.py` menyusun Word. `tools/render_report.py` mengekspor PDF melalui Microsoft Word dalam instance terpisah yang tidak terlihat. Dependensi Python pembuat laporan dipasang secara lokal pada `build/report_tools`, bukan ditambahkan ke dependensi aplikasi Flutter.
