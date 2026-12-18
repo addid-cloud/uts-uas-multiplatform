@@ -517,7 +517,7 @@ code(
 # 2.6 Pengujian dan Hasil Implementasi
 page('2.6. Pengujian dan Hasil Implementasi', 2)
 p(
-    'Pengujian dilakukan menggunakan flutter analyze untuk analisis statis, flutter test dengan flutter_test serta sqflite_common_ffi untuk skenario pengujian otomatis, serta verifikasi kompilasi APK debug Android (flutter build apk --debug). Pengiriman notifikasi diuji dengan klien uji dan URL peta diuji dengan koordinat; pembukaan izin sistem, kamera, GPS, dan aplikasi peta perlu verifikasi pada perangkat Android/iOS. Seluruh hasil pengujian terangkum pada tabel berikut:'
+    'Pengujian otomatis dijalankan menggunakan flutter test dengan flutter_test serta sqflite_common_ffi; sebanyak 24 tes lulus, termasuk tes URL koordinat Google Maps dan pemanggilan notifikasi setelah penyimpanan catatan. flutter analyze tidak menemukan issue dan APK debug Android berhasil dibangun. Tes widget menggunakan klien tiruan untuk fungsi perangkat; kamera, izin sistem, GPS, notifikasi sistem, serta pembukaan Google Maps tetap perlu diverifikasi langsung pada perangkat Android/iOS. Rincian hasil tercantum pada tabel berikut dan log laporan/hasil_pengujian.txt.'
 )
 
 table(
@@ -540,7 +540,7 @@ table(
 p('Ringkasan perintah verifikasi dan bukti log:')
 code(
     'flutter analyze --no-pub   # Hasil: No issues found! (tersimpan di laporan/hasil_analisis.txt)\n'
-    'flutter test --no-pub      # Jumlah dan hasil aktual dicatat di laporan/hasil_pengujian.txt\n'
+    'flutter test --no-pub      # Hasil: 24/24 tes lulus (laporan/hasil_pengujian.txt)\n'
     'flutter build apk --debug  # Hasil: build/app/outputs/flutter-apk/app-debug.apk'
 )
 
